@@ -36,11 +36,15 @@ process.stdin.on("end", () => {
     [/sb_secret_[A-Za-z0-9_-]{10,}/, "Supabase 비밀 키(sb_secret_...)가 코드에 직접 들어 있습니다"],
     [/sb_publishable_[A-Za-z0-9_-]{10,}/, "Supabase 공개 키가 코드에 직접 들어 있습니다 (process.env로 읽으세요)"],
     [/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}/, "JWT 형태의 키가 코드에 직접 들어 있습니다"],
-    [/(password|passwd|pin)\s*[:=]\s*["'][^"']{4,}["']/i, "비밀번호/PIN으로 보이는 값이 코드에 직접 들어 있습니다"],
+    // \b: 'badPin'처럼 다른 이름 속의 pin은 잡지 않음 / [^"'\s]{4,}: 띄어쓰기 없는 4자 이상 값만 (안내 문장은 통과)
+    [/\b(password|passwd|pin)\s*[:=]\s*["'][^"'\s]{4,}["']/i, "비밀번호/PIN으로 보이는 값이 코드에 직접 들어 있습니다"],
   ];
   for (const [re, msg] of rules) if (re.test(text)) problems.push(msg);
 
-  if (/["']use client["']/.test(text) && /SUPABASE_SERVICE_ROLE_KEY/.test(text)) {
+  // 코드 규칙: .md 문서는 규칙을 '설명'하느라 두 글자가 함께 나오므로 이 검사만 건너뛴다.
+  // (위의 키 모양 검사는 .md에도 그대로 적용 → README에 키를 붙여 넣는 실수를 막음)
+  const isMarkdown = path.extname(filePath).toLowerCase() === ".md";
+  if (!isMarkdown && /["']use client["']/.test(text) && /SUPABASE_SERVICE_ROLE_KEY/.test(text)) {
     problems.push("\"use client\" 파일에서 SUPABASE_SERVICE_ROLE_KEY를 쓰고 있습니다 (서버 파일로 옮기세요)");
   }
   if (/NEXT_PUBLIC_[A-Z_]*SERVICE_ROLE/.test(text)) {

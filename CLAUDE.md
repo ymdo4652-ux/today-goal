@@ -43,7 +43,7 @@
 ## 반드시 지킬 규칙
 ### 보안·키
 - 브라우저는 DB에 직접 접근하지 않는다. 모든 DB 읽기·쓰기는 API Route에서 서버용 클라이언트(service role key)로 한다.
-- `SUPABASE_SERVICE_ROLE_KEY`는 서버 파일(`app/api/**`, `lib/server/**`)에서만 쓴다. `"use client"` 파일이나 `NEXT_PUBLIC_` 변수에 절대 넣지 않는다.
+- `SUPABASE_SERVICE_ROLE_KEY`는 서버 파일(`app/api/**`, `lib/server/**`)과 선생님 컴퓨터에서만 실행하는 스크립트(`scripts/**`)에서만 쓴다. `"use client"` 파일이나 `NEXT_PUBLIC_` 변수에 절대 넣지 않는다.
 - 키·비밀번호를 코드에 직접 쓰지 않는다. 항상 `process.env`로 읽는다. `.env.local`은 커밋하지 않는다.
 - 두 테이블 모두 RLS를 켜 두고 정책은 만들지 않는다 (= anon 키로는 아무것도 못 읽음).
 - 교사 API는 Supabase Auth 세션을 서버에서 확인하고, 로그인 이메일이 `TEACHER_EMAIL`과 같을 때만 허용한다. 아니면 401/403.

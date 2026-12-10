@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Claude Code 설정·훅 폴더 (앱 코드가 아니라 Node 스크립트라 검사하지 않음)
+    ".claude/**",
   ]),
 ]);
 
