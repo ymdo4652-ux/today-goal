@@ -29,6 +29,7 @@
 | 경로 | 메서드 | 누가 | 하는 일 |
 |---|---|---|---|
 | /api/goals | POST | 학생 | 번호·PIN 확인 후 오늘 목표 저장(있으면 수정) |
+| /api/goals/today | POST | 학생 | 번호·PIN 확인 후 오늘 날짜(한국 시간)와 오늘 쓴 목표(없으면 null) 돌려주기 |
 | /api/goals/check | PATCH | 학생 | 번호·PIN 확인 후 오늘 목표 달성 여부 저장 |
 | /api/goals?date=YYYY-MM-DD | GET | 교사 | 그 날짜 24명 현황 |
 | /api/goals/[id] | PATCH | 교사 | 코멘트 저장 |

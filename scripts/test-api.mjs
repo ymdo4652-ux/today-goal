@@ -134,6 +134,16 @@ await test("8. 61자 목표", 400, "POST", "/api/goals", { number, pin, content:
 await test("9. 공백만 있는 목표", 400, "POST", "/api/goals", { number, pin, content: "    " });
 await test("10. PIN에 글자 섞임", 400, "POST", "/api/goals", { number, pin: BAD_PIN_FORMAT, content: "시험" });
 await test("11. 달성 값이 이상함", 400, "PATCH", "/api/goals/check", { number, pin, achieved: "yes" });
+await test("12. 오늘 목표 불러오기", 200, "POST", "/api/goals/today", { number, pin },
+  (d) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d?.today ?? "")) return `today가 날짜 형식이 아니에요 (${d?.today})`;
+    if (d?.student?.number !== number) return "학생 번호가 다르게 왔어요";
+    if (d?.goal?.content !== "책 읽기 30쪽") return `불러온 목표가 달라요 ("${d?.goal?.content}")`;
+    if ("pin_hash" in (d?.student ?? {})) return "pin_hash가 응답에 들어 있어요!";
+    return null;
+  });
+await test("13. 불러오기 틀린 PIN", 401, "POST", "/api/goals/today", { number, pin: wrongPin });
+await test("14. 불러오기 PIN 없음", 400, "POST", "/api/goals/today", { number });
 
 console.table(results);
 const failed = results.filter((r) => r.결과 === "실패").length;

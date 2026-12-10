@@ -1,5 +1,6 @@
 // API 입력 검사와 오류 응답 도우미
 // 오류 응답은 항상 { error: "학생이 이해할 수 있는 한국어 문장" } 형식으로 보낸다.
+import { GOAL_MAX_LENGTH, countChars } from "@/lib/goal-length";
 
 export const MESSAGES = {
   badRequest: "보낸 내용을 읽을 수 없어요. 다시 시도해 주세요.",
@@ -43,8 +44,8 @@ export function parsePin(value: unknown): string | null {
 export function parseContent(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.replace(/[\r\n]+/g, " ").trim();
-  const length = [...trimmed].length;
-  return length >= 1 && length <= 60 ? trimmed : null;
+  const length = countChars(trimmed);
+  return length >= 1 && length <= GOAL_MAX_LENGTH ? trimmed : null;
 }
 
 /** 달성 여부: true(달성) 또는 false(아직)만. */
