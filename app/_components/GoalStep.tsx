@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { patchJson, postJson } from "@/lib/client/api";
 import { GOAL_MAX_LENGTH, countChars, cutToMax } from "@/lib/goal-length";
+import { formatKoreanDate } from "@/lib/korean-date";
 import { useIdleReset } from "./useIdleReset";
 import IdleWarning from "./IdleWarning";
 import type { Goal, StudentSession } from "./types";
@@ -15,15 +16,6 @@ type Props = {
 
 type Message = { kind: "ok" | "error"; text: string } | null;
 type Busy = "save" | "check" | null;
-
-const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
-
-/** "2026-12-10" → "2026년 12월 10일 (목)" */
-function formatKoreanDate(ymd: string): string {
-  const [y, m, d] = ymd.split("-").map(Number);
-  const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
-  return `${y}년 ${m}월 ${d}일 (${weekday})`;
-}
 
 /** 서버와 똑같이: 줄바꿈은 띄어쓰기로, 앞뒤 공백 제거 */
 function normalize(text: string): string {
@@ -101,7 +93,14 @@ export default function GoalStep({ session, onLeave }: Props) {
         <p className="mt-1 text-lg text-sky-700">{formatKoreanDate(today)}</p>
       </section>
 
-      <form onSubmit={save} className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+      {savedGoal?.teacher_comment && (
+        <section className="rounded-2xl border-2 border-sky-300 bg-sky-100 p-4 sm:p-6">
+          <h2 className="text-lg font-bold text-sky-900">💬 선생님 한마디</h2>
+          <p className="mt-2 text-lg break-words text-sky-950">{savedGoal.teacher_comment}</p>
+        </section>
+      )}
+
+      <form onSubmit={save}className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
         <label htmlFor="goal" className="mb-3 block text-xl font-bold text-sky-900">
           오늘의 목표
         </label>

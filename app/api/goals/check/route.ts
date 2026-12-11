@@ -31,7 +31,7 @@ export async function PATCH(request: Request) {
       .update({ achieved, updated_at: new Date().toISOString() })
       .eq("student_id", student.id)
       .eq("goal_date", getTodayKST())
-      .select("content, achieved, goal_date")
+      .select("content, achieved, goal_date, teacher_comment")
       .maybeSingle();
 
     if (error) throw error;

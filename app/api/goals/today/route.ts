@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     const today = getTodayKST();
     const { data: goal, error } = await getSupabaseAdmin()
       .from("goals")
-      .select("content, achieved, goal_date")
+      .select("content, achieved, goal_date, teacher_comment")
       .eq("student_id", student.id)
       .eq("goal_date", today)
       .maybeSingle();

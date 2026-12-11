@@ -145,6 +145,12 @@ await test("12. 오늘 목표 불러오기", 200, "POST", "/api/goals/today", { 
 await test("13. 불러오기 틀린 PIN", 401, "POST", "/api/goals/today", { number, pin: wrongPin });
 await test("14. 불러오기 PIN 없음", 400, "POST", "/api/goals/today", { number });
 
+// 교사 API: 로그인하지 않은 상태(쿠키 없음)로 부르면 모두 401이어야 한다. (DB는 바뀌지 않음)
+await test("15. 교사 현황 (로그인 없음)", 401, "GET", "/api/goals?date=2026-01-01");
+await test("16. 교사 코멘트 (로그인 없음)", 401, "PATCH", "/api/goals/1", { comment: "시험" });
+await test("17. 교사 삭제 (로그인 없음)", 401, "DELETE", "/api/goals/1");
+await test("18. 학생 기록 (로그인 없음)", 401, "GET", `/api/students/${number}/goals`);
+
 console.table(results);
 const failed = results.filter((r) => r.결과 === "실패").length;
 console.log(failed === 0 ? "\n모든 시험 통과!" : `\n실패 ${failed}개 — 위 표의 '내용' 칸을 확인하세요.`);

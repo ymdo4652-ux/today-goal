@@ -1,8 +1,9 @@
 // POST /api/goals — 학생: 번호·PIN 확인 후 오늘 목표 저장(이미 있으면 수정)
-// (교사용 GET은 교사 기능 단계에서 이 파일에 추가한다)
-import { getTodayKST } from "@/lib/date";
+// GET  /api/goals?date=YYYY-MM-DD — 교사: 그 날짜 학생 전체 현황
+import { getTodayKST, isValidDateString } from "@/lib/date";
 import { getSupabaseAdmin } from "@/lib/server/supabase";
 import { verifyStudent } from "@/lib/server/student-auth";
+import { requireTeacherApi } from "@/lib/server/teacher-auth";
 import {
   MESSAGES,
   errorResponse,
@@ -11,6 +12,51 @@ import {
   parsePin,
   readJsonBody,
 } from "@/lib/server/validate";
+
+export async function GET(request: Request) {
+  const denied = await requireTeacherApi();
+  if (denied) return denied;
+
+  const date = new URL(request.url).searchParams.get("date");
+  if (!isValidDateString(date)) return errorResponse(400, MESSAGES.badDate);
+
+  try {
+    const supabase = getSupabaseAdmin();
+    const [studentsResult, goalsResult] = await Promise.all([
+      // pin_hash는 절대 꺼내지 않는다.
+      supabase.from("students").select("id, number, nickname").order("number"),
+      supabase
+        .from("goals")
+        .select("id, student_id, content, achieved, teacher_comment, updated_at")
+        .eq("goal_date", date),
+    ]);
+    if (studentsResult.error) throw studentsResult.error;
+    if (goalsResult.error) throw goalsResult.error;
+
+    const goalByStudent = new Map(goalsResult.data.map((g) => [g.student_id, g]));
+    const students = studentsResult.data.map((s) => {
+      const g = goalByStudent.get(s.id);
+      return {
+        number: s.number,
+        nickname: s.nickname,
+        goal: g
+          ? {
+              id: g.id,
+              content: g.content,
+              achieved: g.achieved,
+              teacher_comment: g.teacher_comment,
+              updated_at: g.updated_at,
+            }
+          : null,
+      };
+    });
+
+    return Response.json({ date, students });
+  } catch (err) {
+    console.error("[GET /api/goals]", err);
+    return errorResponse(500, MESSAGES.serverError);
+  }
+}
 
 export async function POST(request: Request) {
   const body = await readJsonBody(request);
@@ -39,7 +85,7 @@ export async function POST(request: Request) {
   }
 }
 
-const GOAL_COLUMNS = "content, achieved, goal_date";
+const GOAL_COLUMNS = "content, achieved, goal_date, teacher_comment";
 
 /**
  * 오늘 목표를 저장한다.

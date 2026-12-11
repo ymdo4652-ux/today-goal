@@ -5,6 +5,7 @@ export type Goal = {
   content: string;
   achieved: boolean | null;
   goal_date: string;
+  teacher_comment: string | null; // 선생님 코멘트 (없으면 null)
 };
 
 /** POST /api/goals/today 응답 */

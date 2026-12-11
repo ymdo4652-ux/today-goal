@@ -2,6 +2,7 @@
 // 한글·이모지도 한 글자로 센다. 그래서 text.length 대신 [...text].length를 쓴다.
 
 export const GOAL_MAX_LENGTH = 60;
+export const COMMENT_MAX_LENGTH = 100; // 선생님 코멘트
 
 /** 글자 수를 센다. (이모지 😀도 1글자) */
 export function countChars(text: string): number {
