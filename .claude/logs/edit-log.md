@@ -114,3 +114,4 @@
 - 2026. 12. 11. 오후 8:07:35 | Edit | proxy.ts
 - 2026. 12. 11. 오후 8:12:25 | Edit | app/teacher/actions.ts
 - 2026. 12. 11. 오후 8:12:27 | Edit | app/teacher/actions.ts
+- 2026. 12. 11. 오후 9:16:06 | Write | README.md
